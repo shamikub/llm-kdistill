@@ -1,44 +1,29 @@
-# Pipeline 01：Single Shot（單模型單次問答）
+# Pipeline 01：Single Shot
 
 ## 架構
 
 ```
-[問題] → [Model A] → [答案] → [存入知識庫]
+[問題] → [Model] → [答案] → [知識庫]
 ```
 
-## 特性
+## 定位
 
-| 廣度 | 準確性 | 成本 |
-|------|--------|------|
-| ★ | ★ | 極低 |
+這是 **baseline**，不是正式的萃取 pipeline。  
+其他所有 pipeline 都應該比這個好，不然就代表複雜架構沒有帶來價值。
 
-## 說明
-
-最基礎的 pipeline，沒有任何 agent 互動。
-用途是當 **baseline**：其他所有 pipeline 都應該比這個好，
-不然代表複雜架構沒有帶來價值。
+每次開始新領域時，先跑 Single Shot，記錄結果，  
+再跑其他 pipeline，比較差了多少。
 
 ## 偽代碼
 
 ```python
-def single_shot(question: str, model: str) -> Atom:
+def single_shot(question: str, model) -> list[Atom]:
     answer = model.ask(question)
-    return parse_to_atom(answer)
+    return parse_to_atoms(answer)
 ```
-
-## 什麼時候用
-
-- 測試某個領域「直接問能拿到什麼」（作為 baseline）
-- 預算極度有限時的應急做法
-- 答案的正確性已有外部方式驗證
-
-## 什麼時候不該用
-
-- 知識品質有要求時
-- 冷門行話（單次問太容易拿到通泛答案）
 
 ## 輸出特性
 
-- 偏向教科書式、安全、表面
-- LLM 不會主動說出「不常見」的部分
-- 適合已知的、結構化的知識，不適合隱性知識
+- 偏向教科書式，表面、安全
+- 冷門行話幾乎問不到
+- 適合：已知領域的基本知識確認、成本極度有限時的應急
